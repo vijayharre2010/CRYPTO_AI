@@ -1,0 +1,57 @@
+data:
+  symbol: "ETH/USDT"
+  timeframe: "1h"
+  exchange: "binance"
+  start_date: "2019-01-01"
+  path_raw: "data/raw/ethusdt_1h.csv"
+  path_processed: "data/processed/ethusdt_1h_processed.parquet"
+
+model:
+  context_length: 168  # sequence length, 1 week of 1h
+  prediction_length: 24  # predict next 24h
+  d_model: 512
+  num_attention_heads: 8
+  num_hidden_layers: 6
+  dropout: 0.1
+  lags_sequence: [1, 2, 3, 4, 5, 6, 7, 12, 24, 48, 96, 168]  # for patching
+  num_time_features: 4
+  prediction_type: "mean"
+  loss: "mse"
+
+training:
+  batch_size: 32
+  learning_rate: 0.0001
+  weight_decay: 0.00001
+  max_epochs: 100
+  early_stopping_patience: 10
+  gradient_clip_val: 1.0
+  val_split_ratio: 0.15
+  test_split_ratio: 0.1
+  checkpoint_dir: "checkpoints/"
+  best_metric: "sharpe_ratio"
+
+backtest:
+  commission: 0.0004
+  slippage: 0.0005
+  leverage: 5.0
+  cash: 100000
+  margin: 1.0
+
+features:
+  technical_indicators:
+    - rsi_period: 14
+      rsi_length: 14
+    - macd_fast: 12
+      macd_slow: 26
+      macd_signal: 9
+    - bb_period: 20
+      bb_std: 2
+    - ema_short: 12
+    - ema_long: 26
+    - volume_ma: 20
+  normalize: true
+  scaler: "StandardScaler"
+
+logging:
+  mlflow: true
+  mlflow_tracking_uri: "./mlruns"
